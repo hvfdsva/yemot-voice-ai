@@ -166,3 +166,17 @@ async def yemot_handler(request: Request):
             f"read=t-הייתה תקלה קצרה אפשר לחזור על השאלה ולסיים בסולמית="
             f"turn_{next_idx},,record,/5/rec,in_{call_id}_{next_idx},no,no,no,1,20"
         )
+@app.post("/upload-reply")
+async def upload_reply(request: Request):
+    wav_bytes = await request.body()
+    resp = await http_client.post(
+        f"{YEMOT_API}/UploadFile",
+        data={
+            "token": YEMOT_TOKEN,
+            "path": "ivr2:/2",
+            "convertAudio": "1",
+            "autoNumbering": "true",
+        },
+        files={"file": ("reply.wav", wav_bytes, "audio/wav")},
+    )
+    return PlainTextResponse(resp.text)
